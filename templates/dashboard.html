@@ -2,39 +2,44 @@
 {% block content %}
 
 <!-- Wellness Header & Greeting -->
-<section class="wellness-header mb-4 mt-4">
+<section class="wellness-header mb-4 mt-2">
   <div class="container-fluid">
     <div class="row align-items-center">
       <div class="col-lg-7">
-        <h1 class="hero-greeting">{{ friendly_advice.greeting }} 👋</h1>
+        <h1 class="hero-greeting fw-800" style="font-size: 2.8rem; letter-spacing: -1.5px; color: var(--text-primary);">
+          {{ friendly_advice.greeting }} 👋</h1>
         <div class="d-flex align-items-center gap-3">
-          <p class="hero-sub mb-0">Ready to focus on your well-being today?</p>
-          <button class="btn btn-sm btn-outline-primary dropdown-toggle fw-bold" type="button" data-bs-toggle="dropdown"
-            style="border-radius: 12px; font-size: 0.75rem; border-width: 2px;">
+          <p class="hero-sub mb-0 text-secondary fw-500" style="font-size: 1.1rem;">Ready to focus on your well-being
+            today?</p>
+          <button class="btn btn-sm btn-outline-primary dropdown-toggle fw-bold px-3" type="button"
+            data-bs-toggle="dropdown" style="border-radius: 12px; font-size: 0.8rem; border-width: 2px;">
             <i class="fas fa-bullseye me-1"></i> Focus: {{ current_user_profile.goal|replace('_', ' ')|capitalize if
             current_user_profile else 'Maintenance' }}
           </button>
-          <ul class="dropdown-menu shadow-sm border-0" style="border-radius: 12px;">
-            <li><a class="dropdown-item small" href="#" onclick="toast('Focus set to: High Performance 🚀')">High
-                Performance</a></li>
-            <li><a class="dropdown-item small" href="#" onclick="toast('Focus set to: Active Recovery 🧘')">Active
-                Recovery</a></li>
-            <li><a class="dropdown-item small" href="#" onclick="toast('Focus set to: Strength Phase 🏋️')">Strength
-                Phase</a></li>
+          <ul class="dropdown-menu shadow-lg border-0 p-2" style="border-radius: 16px;">
+            <li><a class="dropdown-item rounded-3 py-2 small" href="#"
+                onclick="toast('Focus set to: High Performance 🚀')">High Performance</a></li>
+            <li><a class="dropdown-item rounded-3 py-2 small" href="#"
+                onclick="toast('Focus set to: Active Recovery 🧘')">Active Recovery</a></li>
+            <li><a class="dropdown-item rounded-3 py-2 small" href="#"
+                onclick="toast('Focus set to: Strength Phase 🏋️')">Strength Phase</a></li>
           </ul>
         </div>
       </div>
       <div class="col-lg-5">
-        <div class="sync-section d-flex align-items-center justify-content-end gap-3">
+        <div class="sync-section d-flex align-items-center justify-content-end gap-3"
+          style="background: white; padding: 12px 20px; border-radius: 20px; border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm);">
           <div class="text-end">
             <div class="d-flex align-items-center justify-content-end mb-1">
-              <span class="sync-pulse me-2" id="syncPulse"></span>
-              <span class="small fw-bold text-muted" id="syncStatusText">Smartphone Sync: Connected</span>
+              <span class="sync-pulse me-2" id="syncPulse"
+                style="width: 10px; height: 10px; background: var(--secondary); border-radius: 50%;"></span>
+              <span class="small fw-bold text-secondary" style="font-size: 0.85rem;" id="syncStatusText">Smartphone
+                Sync: Connected</span>
             </div>
-            <div class="small text-muted-50" id="lastSyncTime" style="font-size: 0.7rem;">Last synced: Just now</div>
+            <div class="text-muted" id="lastSyncTime" style="font-size: 0.75rem;">Last synced: Just now</div>
           </div>
-          <button class="btn btn-primary shadow-sm" style="border-radius: 14px; padding: 10px 15px;" id="syncBtn"
-            onclick="syncFitnessData()">
+          <button class="btn btn-primary d-flex align-items-center justify-content-center"
+            style="width: 48px; height: 48px; border-radius: 14px;" id="syncBtn" onclick="syncFitnessData()">
             <i class="fas fa-sync-alt" id="syncIcon"></i>
           </button>
         </div>
@@ -66,38 +71,92 @@
     <div class="row g-4">
       <!-- Mood Selector -->
       <div class="col-lg-4">
-        <div class="card p-4 h-100">
-          <h6 class="fw-bold mb-3">{{ friendly_advice.mood_prompt }}</h6>
-          <div class="mood-selector">
-            <button class="mood-btn" title="Great">🤩</button>
-            <button class="mood-btn" title="Good">😊</button>
-            <button class="mood-btn" title="Neutral">😐</button>
-            <button class="mood-btn" title="Low">😔</button>
-            <button class="mood-btn" title="Angry">😠</button>
+        <div class="card p-4 h-100 border-0 shadow-soft">
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="p-2 bg-soft-primary rounded-3 text-secondary">
+              <i class="fas fa-smile-beam"></i>
+            </div>
+            <h6 class="fw-bold mb-0">{{ friendly_advice.mood_prompt }}</h6>
           </div>
-          <p class="text-muted small mt-3">Your mood helps me personalize your daily plan.</p>
+          <div class="mood-grid">
+            <button class="mood-btn" title="Great">
+              <span class="mood-emoji">🤩</span>
+              <span class="mood-label">Great</span>
+            </button>
+            <button class="mood-btn" title="Good">
+              <span class="mood-emoji">😊</span>
+              <span class="mood-label">Good</span>
+            </button>
+            <button class="mood-btn" title="Neutral">
+              <span class="mood-emoji">😐</span>
+              <span class="mood-label">Neutral</span>
+            </button>
+            <button class="mood-btn" title="Low">
+              <span class="mood-emoji">😔</span>
+              <span class="mood-label">Low</span>
+            </button>
+            <button class="mood-btn" title="Angry">
+              <span class="mood-emoji">😠</span>
+              <span class="mood-label">Angry</span>
+            </button>
+          </div>
+          <div class="mt-4 pt-3 border-top">
+            <p class="text-muted extra-small mb-0">Your mood helps Alivea customize your wellness path for the next 24
+              hours.</p>
+          </div>
         </div>
       </div>
 
       <!-- Smart Coach Advice -->
       <div class="col-lg-8">
         <div class="coach-card h-100 flex-column align-items-stretch"
-          style="background: linear-gradient(135deg, var(--pastel-blue) 0%, #ffffff 100%);">
+          style="background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--bg-card) 100%); border: 1px solid var(--border-soft);">
           <div class="d-flex gap-3 mb-3">
             <div class="coach-avatar shadow-sm border" style="font-size: 1.5rem; background: #fff;">🧠</div>
-            <div class="flex-grow-1">
+            <div class="flex-grow-1 d-flex flex-column" style="min-height: 300px;">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <h6 class="fw-bold mb-0 text-primary">Alivea AI Coach</h6>
-                <div class="extra-small fw-bold text-muted text-uppercase">AI Thinking...</div>
+                <div class="extra-small fw-bold text-muted text-uppercase" id="typingIndicator" style="display:none;">AI
+                  Thinking...</div>
               </div>
-              <div class="coach-bubble w-100 mb-2"
-                style="border-radius: 12px 20px 20px 20px; border: 1px solid rgba(0,0,0,0.05);">
-                {{ friendly_advice.coach_msg }}
+
+              <!-- Chat Container -->
+              <div id="chatContainer" class="flex-grow-1 overflow-auto mb-3 p-2"
+                style="max-height: 300px; scrollbar-width: thin;">
+                <!-- Initial Welcome Message -->
+                <div class="d-flex gap-2 mb-3">
+                  <div class="coach-avatar shadow-sm border flex-shrink-0"
+                    style="width: 32px; height: 32px; font-size: 1.2rem; background: #fff; display:flex; align-items:center; justify-content:center; border-radius:50%;">
+                    🧠</div>
+                  <div class="coach-bubble p-3 shadow-sm"
+                    style="background: white; border-radius: 4px 24px 24px 24px; border: 1px solid var(--border-soft); font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6;">
+                    <div class="fw-800 mb-1 text-primary"
+                      style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Autonomous Insight
+                    </div>
+                    {{ friendly_advice.coach_msg }}
+                    {% if friendly_advice.agent_thoughts %}
+                    <div class="mt-2 pt-2 border-top border-light">
+                      <div class="extra-small text-muted"
+                        style="font-style: italic; background: #f8fafc; padding: 8px 12px; border-radius: 12px;">
+                        <i class="fas fa-brain me-1 text-primary" style="font-size: 0.7rem;"></i> {{
+                        friendly_advice.agent_thoughts }}
+                      </div>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+                <!-- Messages will be appended here -->
               </div>
-              <div class="p-2 px-3 bg-soft-primary rounded-4 mb-3"
-                style="font-size: 0.85rem; border-left: 4px solid var(--primary);">
-                <span class="fw-bold"><i class="fas fa-brain me-1"></i> Agent Thoughts:</span>
-                <span class="text-muted">{{ friendly_advice.agent_thoughts }}</span>
+
+              <!-- Input Area -->
+              <div class="input-group">
+                <input type="text" id="chatInput" class="form-control border-0 shadow-sm"
+                  placeholder="Ask Alivea for advice..." aria-label="Ask Alivea"
+                  style="border-radius: 20px 0 0 20px; padding-left: 20px;">
+                <button class="btn btn-primary shadow-sm" type="button" id="sendChatBtn"
+                  style="border-radius: 0 20px 20px 0; padding-right: 20px;">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
               </div>
             </div>
           </div>
@@ -129,14 +188,22 @@
 <section class="core-metrics mb-5">
   <div class="container-fluid">
     <div class="row g-4">
-      <!-- Wellness Score Ring -->
+      <!-- Wellness Score Hero -->
       <div class="col-lg-4">
-        <div class="card p-4 text-center h-100"
-          style="--wellness-offset: {{ (wellness_score / 100 * 377) }}; border-radius: 30px; background: linear-gradient(145deg, #ffffff, #f8fafc);">
-          <h5 class="fw-bold mb-4">Wellness Score</h5>
-          <div class="score-ring mb-3 mx-auto">
-            <svg width="150" height="150" viewBox="0 0 140 140">
-              <circle cx="70" cy="70" r="60" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>
+        <div class="card p-4 h-100 border-0 shadow-premium"
+          style="--wellness-offset: {{ (wellness_score / 100 * 377) }}; border-radius: 30px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white;">
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="p-2 bg-white bg-opacity-10 rounded-3">
+              <i class="fas fa-heartbeat" style="color: #a5b4fc;"></i>
+            </div>
+            <h6 class="fw-bold mb-0">Wellness Index</h6>
+            <div class="ms-auto">
+              <span class="badge bg-white bg-opacity-10 rounded-pill px-3 py-1" style="font-size: 0.65rem;">Live</span>
+            </div>
+          </div>
+          <div class="score-ring mb-4 mx-auto">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="14"></circle>
               <circle class="dynamic-stroke" cx="70" cy="70" r="60" fill="none" stroke="url(#scoreGradient)"
                 stroke-width="14" stroke-dasharray="377" stroke-dashoffset="0" stroke-linecap="round"
                 transform="rotate(-90 70 70)">
@@ -144,23 +211,24 @@
               <defs>
                 <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" style="stop-color:var(--primary);stop-opacity:1" />
-                  <stop offset="100%" style="stop-color:#818cf8;stop-opacity:1" />
+                  <stop offset="100%" style="stop-color:var(--secondary);stop-opacity:1" />
                 </linearGradient>
               </defs>
             </svg>
             <div class="score-number">
-              <span class="score-value" style="font-size: 2.5rem; letter-spacing: -2px;">{{ wellness_score }}</span>
-              <span class="score-label fw-bold">Live</span>
+              <span class="score-value text-white" style="font-size: 2.8rem; letter-spacing: -2px; font-weight: 800;">{{
+                wellness_score }}</span>
+              <span class="score-label text-white opacity-50 fw-bold">Live Pulse</span>
             </div>
           </div>
-          <div class="px-3">
-            <p class="small text-muted mb-3">Your score is up <span class="text-success fw-bold">+4%</span> since
-              yesterday</p>
-            <div class="p-3 bg-white shadow-sm rounded-4 border d-flex align-items-center gap-3">
-              <div class="fs-3">🏆</div>
+          <div class="px-2 mt-auto">
+            <div class="p-3 rounded-4 border border-white border-opacity-10 d-flex align-items-center gap-3"
+              style="background: rgba(255,255,255,0.03);">
+              <div class="fs-4">🏆</div>
               <div class="text-start">
-                <div class="extra-small fw-bold text-muted text-uppercase">Current Level</div>
-                <div class="fw-bold">Level {{ current_user_profile.level if current_user_profile else 1 }} Member</div>
+                <div class="small fw-bold">Daily Milestone</div>
+                <div class="extra-small opacity-60">Level {{ current_user_profile.level if current_user_profile else 1
+                  }} Member • {{ current_user_profile.experience_points|default(0) }} XP</div>
               </div>
             </div>
           </div>
@@ -227,7 +295,12 @@
             <div class="d-flex justify-content-between align-items-end mb-2">
               <div>
                 <div class="extra-small fw-bold text-muted text-uppercase">Heart Rate</div>
-                <div class="h4 fw-bold mb-0">72 <small class="text-muted fs-6">bpm</small></div>
+                <div class="h4 fw-bold mb-0"><span id="heartRateValue">72</span> <small
+                    class="text-muted fs-6">bpm</small></div>
+                <div class="mt-2 d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-success" id="hrDecBtn" onclick="changeHeartRate(-1)">-</button>
+                  <button class="btn btn-sm btn-outline-danger" id="hrIncBtn" onclick="changeHeartRate(1)">+</button>
+                </div>
               </div>
               <div class="text-end">
                 <span class="badge bg-soft-success text-success rounded-pill px-2">Normal</span>
@@ -260,57 +333,66 @@
   <div class="container-fluid">
     <div class="row g-4">
       <div class="col-md-4">
-        <div class="metric-card p-4 h-100" style="background: var(--pastel-peach);">
+        <div class="metric-card p-4 h-100 border-0 shadow-soft" style="background: white; border-radius: 24px;">
           <div class="d-flex flex-column h-100">
             <div class="d-flex justify-content-between mb-3">
-              <i class="fas fa-walking" style="font-size: 1.5rem; color: #f59e0b;"></i>
-              <span class="badge bg-white text-dark small">Movement</span>
+              <div class="p-2 bg-primary-light rounded-3">
+                <i class="fas fa-walking text-primary"></i>
+              </div>
+              <span class="badge bg-light text-secondary rounded-pill px-3 py-1"
+                style="font-size: 0.7rem;">Activity</span>
             </div>
-            <h3 class="fw-bold mb-1" id="statSteps">
+            <h3 class="fw-800 mb-1" id="statSteps">
               {% if current_user and current_user.fitness_sync %}
               {{ current_user.fitness_sync.steps }}
               {% else %}
-              ---
+              0
               {% endif %}
             </h3>
-            <p class="text-muted small mb-0">Daily Steps</p>
+            <p class="text-muted small fw-500 mb-0">Daily Steps</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="metric-card p-4 h-100" style="background: var(--pastel-mint);">
+        <div class="metric-card p-4 h-100 border-0 shadow-soft" style="background: white; border-radius: 24px;">
           <div class="d-flex flex-column h-100">
             <div class="d-flex justify-content-between mb-3">
-              <i class="fas fa-heartbeat" style="font-size: 1.5rem; color: var(--primary);"></i>
-              <span class="badge bg-white text-dark small">Recovery</span>
+              <div class="p-2 bg-soft-success rounded-3">
+                <i class="fas fa-heartbeat text-secondary"></i>
+              </div>
+              <span class="badge bg-light text-secondary rounded-pill px-3 py-1"
+                style="font-size: 0.7rem;">Recovery</span>
             </div>
-            <h3 class="fw-bold mb-1" id="statHRV">
+            <h3 class="fw-800 mb-1" id="statHRV">
               {% if current_user and current_user.fitness_sync %}
               {{ current_user.fitness_sync.hrv }}
               {% else %}
-              ---
+              64
               {% endif %}
-              <small style="font-size: 0.9rem;">ms</small>
+              <small class="text-muted fw-500" style="font-size: 0.9rem;">ms</small>
             </h3>
-            <p class="text-muted small mb-0">Avg HRV</p>
+            <p class="text-muted small fw-500 mb-0">Avg HRV</p>
           </div>
         </div>
       </div>
       <div class="col-md-4">
-        <div class="metric-card p-4 h-100" style="background: var(--pastel-blue);">
+        <div class="metric-card p-4 h-100 border-0 shadow-soft" style="background: white; border-radius: 24px;">
           <div class="d-flex flex-column h-100">
             <div class="d-flex justify-content-between mb-3">
-              <i class="fas fa-wind" style="font-size: 1.5rem; color: var(--secondary);"></i>
-              <span class="badge bg-white text-dark small">Capacity</span>
+              <div class="p-2 bg-primary-light rounded-3">
+                <i class="fas fa-wind text-primary"></i>
+              </div>
+              <span class="badge bg-light text-secondary rounded-pill px-3 py-1"
+                style="font-size: 0.7rem;">Capacity</span>
             </div>
-            <h3 class="fw-bold mb-1" id="statVO2">
+            <h3 class="fw-800 mb-1" id="statVO2">
               {% if current_user and current_user.fitness_sync %}
               {{ current_user.fitness_sync.vo2max }}
               {% else %}
-              ---
+              48.2
               {% endif %}
             </h3>
-            <p class="text-muted small mb-0">Est. VO2 Max</p>
+            <p class="text-muted small fw-500 mb-0">Est. VO2 Max</p>
           </div>
         </div>
       </div>
@@ -378,59 +460,90 @@
     <div class="row g-4">
       <!-- Predictive Health -->
       <div class="col-lg-7">
-        <div class="card p-4 h-100" style="border: 1px solid var(--pastel-blue); background: #fdfcff;">
+        <div class="card p-4 h-100 border-0 shadow-soft" style="background: white; border-radius: 30px;">
           <div class="d-flex align-items-center mb-4">
-            <div class="me-3 p-3 rounded-circle bg-light text-primary"><i class="fas fa-crystal-ball fa-lg"></i>
+            <div class="me-3 p-3 rounded-4 bg-primary-light text-primary"><i class="fas fa-bolt fa-lg"></i>
             </div>
             <div>
               <h5 class="fw-bold mb-1">AI Health Forecast</h5>
-              <p class="text-muted small mb-0">Based on your last 14 days of behavioral data</p>
+              <p class="text-muted small mb-0">Predictive analysis based on behavioral data</p>
             </div>
           </div>
           <div class="row g-3">
+            {% if decisions and decisions[0].ai_recommendation and decisions[0].ai_recommendation.ml_insights %}
+            {% set ml = decisions[0].ai_recommendation.ml_insights %}
             <div class="col-md-6">
-              <div class="p-3 bg-white border" style="border-radius: 16px;">
-                <div class="small fw-bold text-muted mb-2"><i class="fas fa-moon me-1 text-info"></i> REST DEBT
+              <div class="p-4 rounded-4 border-0 shadow-sm" style="background: #f8fafc;">
+                <div class="small fw-bold text-muted mb-2 text-uppercase" style="letter-spacing: 1px;">Workout
+                  Prediction</div>
+                <div class="h3 fw-800 mb-1 text-primary">{{ (ml.workout_probability * 100)|round|int }}%</div>
+                <div class="progress mb-2" style="height: 6px; background: #e2e8f0; border-radius: 10px;">
+                  <div class="progress-bar bg-primary"
+                    style="width: {{ (ml.workout_probability * 100)|round|int }}%; border-radius: 10px;"></div>
                 </div>
-                <div class="h5 fw-bold mb-1">+1.5 Hours</div>
-                <p class="extra-small text-muted mb-0">Cumulative fatigue detected. Aim for an earlier night
-                  tomorrow.
-                </p>
+                <p class="extra-small text-muted mb-0">ML analysis suggests high consistency potential today.</p>
               </div>
             </div>
             <div class="col-md-6">
-              <div class="p-3 bg-white border" style="border-radius: 16px;">
-                <div class="small fw-bold text-muted mb-2"><i class="fas fa-bolt me-1 text-warning"></i> PEAK
-                  PERFORMANCE</div>
-                <div class="h5 fw-bold mb-1">Coming Tuesday</div>
-                <p class="extra-small text-muted mb-0">Your energy cycles suggest a peak on Tuesday morning.</p>
+              <div class="p-4 rounded-4 border-0 shadow-sm" style="background: #f8fafc;">
+                <div class="small fw-bold text-muted mb-2 text-uppercase" style="letter-spacing: 1px;">Energy Forecast
+                </div>
+                <div class="h3 fw-800 mb-1 text-secondary">{{ ml.predicted_energy|round(1) }}/10</div>
+                <div class="progress mb-2" style="height: 6px; background: #e2e8f0; border-radius: 10px;">
+                  <div class="progress-bar bg-secondary"
+                    style="width: {{ (ml.predicted_energy * 10)|round|int }}%; border-radius: 10px;"></div>
+                </div>
+                <p class="extra-small text-muted mb-0">Based on recent sleep and stress recovery markers.</p>
               </div>
             </div>
+            {% else %}
+            <div class="col-md-6">
+              <div class="p-4 rounded-4 border-0 shadow-sm" style="background: #f8fafc;">
+                <div class="small fw-bold text-muted mb-2 text-uppercase">Rest Balance</div>
+                <div class="h3 fw-800 mb-1 text-info">Optimal</div>
+                <p class="extra-small text-muted mb-0">Your recovery cycle is currently stabilized.</p>
+              </div>
+            </div>
+            <div class="h5 fw-bold mb-1">+1.5 Hours</div>
+            <p class="extra-small text-muted mb-0">Complete your daily check-in to get personalized ML-driven health
+              forecasts.</p>
           </div>
         </div>
-      </div>
-
-      <!-- Active Challenges -->
-      <div class="col-lg-5">
-        <div class="card p-4 h-100">
-          <h5 class="fw-bold mb-4"><i class="fas fa-trophy text-warning me-2"></i> Community Challenges</h5>
-          <div class="challenge-item p-3 mb-3 bg-light" style="border-radius: 16px;">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="fw-bold small">Weekend Warrior Steps</span>
-              <span class="badge bg-primary px-2">Active</span>
+        <div class="col-md-6">
+          <div class="p-3 bg-white border" style="border-radius: 16px;">
+            <div class="small fw-bold text-muted mb-2"><i class="fas fa-bolt me-1 text-warning"></i> PERFORMANCE
             </div>
-            <div class="progress mb-2" style="height: 6px;">
-              <div class="progress-bar" style="width: 65%;"></div>
-            </div>
-            <div class="d-flex justify-content-between extra-small text-muted">
-              <span>Keep going! You're in 12th place.</span>
-              <span>6.5k / 10k</span>
-            </div>
+            <div class="h5 fw-bold mb-1">Coming Soon</div>
+            <p class="extra-small text-muted mb-0">Sync your health data to see predictive physiological markers
+              here.</p>
           </div>
-          <button class="btn btn-sm btn-soft-primary w-100 rounded-pill">View All Challenges</button>
         </div>
+        {% endif %}
       </div>
     </div>
+  </div>
+
+  <!-- Active Challenges -->
+  <div class="col-lg-5">
+    <div class="card p-4 h-100">
+      <h5 class="fw-bold mb-4"><i class="fas fa-trophy text-warning me-2"></i> Community Challenges</h5>
+      <div class="challenge-item p-3 mb-3 bg-light" style="border-radius: 16px;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold small">Weekend Warrior Steps</span>
+          <span class="badge bg-primary px-2">Active</span>
+        </div>
+        <div class="progress mb-2" style="height: 6px;">
+          <div class="progress-bar" style="width: 65%;"></div>
+        </div>
+        <div class="d-flex justify-content-between extra-small text-muted">
+          <span>Keep going! You're in 12th place.</span>
+          <span>6.5k / 10k</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-soft-primary w-100 rounded-pill">View All Challenges</button>
+    </div>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -797,6 +910,85 @@
     return `${hour % 12 || 12}:${m} ${hour >= 12 ? 'pm' : 'am'}`;
   }
 
+  // Chat Functionality
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendChatBtn');
+  const chatContainer = document.getElementById('chatContainer');
+  const typingIndicator = document.getElementById('typingIndicator');
+  let chatHistory = [];
+
+  function appendMessage(role, text) {
+    const isUser = role === 'user';
+    const align = isUser ? 'justify-content-end' : 'justify-content-start';
+    const bg = isUser ? 'bg-primary text-white' : 'bg-white text-dark border';
+    const radius = isUser ? '20px 20px 4px 20px' : '4px 20px 20px 20px';
+    const avatar = isUser ? '' : '<div class="coach-avatar shadow-sm border flex-shrink-0 me-2" style="width: 32px; height: 32px; font-size: 1.2rem; background: #fff; display:flex; align-items:center; justify-content:center; border-radius:50%;">🧠</div>';
+
+    // Parse markdown-like bolding for simple display
+    const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+    const html = `
+        <div class="d-flex ${align} mb-3 fade-in">
+            ${!isUser ? avatar : ''}
+            <div class="p-3 shadow-sm" style="background: ${isUser ? 'var(--primary)' : 'white'}; color: ${isUser ? 'white' : 'black'}; border-radius: ${radius}; max-width: 80%; font-size: 0.9rem;">
+                ${formattedText}
+            </div>
+        </div>
+    `;
+
+    chatContainer.insertAdjacentHTML('beforeend', html);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const msg = chatInput.value.trim();
+    if (!msg) return;
+
+    // Display user message
+    appendMessage('user', msg);
+    chatInput.value = '';
+
+    // Show typing
+    if (typingIndicator) typingIndicator.style.display = 'block';
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: msg,
+          history: chatHistory
+        })
+      });
+
+      const data = await response.json();
+
+      // Hide typing
+      if (typingIndicator) typingIndicator.style.display = 'none';
+
+      if (data.response) {
+        appendMessage('assistant', data.response);
+        // Update history
+        chatHistory.push({ role: "user", content: msg });
+        chatHistory.push({ role: "assistant", content: data.response });
+      } else if (data.error) {
+        appendMessage('assistant', "⚠️ Authentication error. Please log in.");
+      }
+
+    } catch (err) {
+      console.error(err);
+      if (typingIndicator) typingIndicator.style.display = 'none';
+      appendMessage('assistant', "⚠️ Sorry, I'm having trouble connecting right now.");
+    }
+  }
+
+  if (sendBtn) {
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+  }
+
   function deleteTask(id) {
     const tasks = JSON.parse(localStorage.getItem(getTodayKey()) || '[]');
     localStorage.setItem(getTodayKey(), JSON.stringify(tasks.filter(t => t.id !== id)));
@@ -997,11 +1189,12 @@
   }
 
   .bg-soft-primary {
-    background: var(--pastel-blue);
+    background: var(--primary-light);
+    color: var(--primary);
   }
 
   .dynamic-stroke {
-    transition: stroke-dashoffset 1s ease-out;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
     stroke-dashoffset: calc(377 - (var(--wellness-offset) * 1px));
   }
 
@@ -1009,33 +1202,30 @@
     width: fit-content;
   }
 
-  .alert-warning {
-    background: var(--pastel-peach);
-  }
-
-  .alert-info {
-    background: var(--pastel-blue);
-  }
-
   .water-glass {
-    background: #e2e8f0;
-    transition: background 0.3s;
+    background: #f1f5f9;
+    transition: var(--smooth-transition);
+    border: 1px solid #e2e8f0;
   }
 
   .water-glass.filled {
     background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
   }
 
   .current-user-bg {
-    background: var(--pastel-blue) !important;
+    background: var(--primary-light) !important;
   }
 
   .streak-circle {
-    background: var(--bg-light);
+    background: #f1f5f9;
+    transition: var(--smooth-transition);
   }
 
   .streak-circle.active {
-    background: var(--primary);
+    background: var(--secondary);
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
   }
 
   .rounded-20 {
@@ -1047,35 +1237,45 @@
   }
 
   .transition-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: var(--smooth-transition);
     cursor: pointer;
   }
 
   .transition-hover:hover {
     transform: translateX(8px);
-    background-color: #f8fbff;
+    background-color: var(--sidebar-hover-bg);
     border-color: var(--primary) !important;
-  }
-
-  .bg-pastel-mint {
-    background: #ecfdf5;
-    color: #059669;
-  }
-
-  .bg-pastel-blue {
-    background: #eff6ff;
-    color: #2563eb;
-  }
-
-  .bg-pastel-peach {
-    background: #fff7ed;
-    color: #ea580c;
   }
 
   .bg-soft-success {
     background: #f0fdf4;
-    color: #15803d;
+    color: #10b981;
+  }
+
+  .fw-800 {
+    font-weight: 800;
+  }
+
+  .fw-700 {
+    font-weight: 700;
+  }
+
+  .fw-600 {
+    font-weight: 600;
+  }
+
+  .fw-500 {
+    font-weight: 500;
+  }
+
+  /* Premium Card Styles */
+  .shadow-premium {
+    box-shadow: var(--shadow-premium) !important;
+  }
+
+  .shadow-soft {
+    box-shadow: var(--shadow-md) !important;
   }
 </style>
 
-{% endblock %} ```
+{% endblock %}

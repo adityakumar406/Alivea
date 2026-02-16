@@ -133,10 +133,24 @@
 
               {% if d.ai_recommendation %}
               <div class="mt-auto pt-3 border-top">
-                <div class="d-flex align-items-start">
+                <div class="d-flex align-items-start mb-2">
                   <div class="fs-5 me-2">💡</div>
-                  <div class="extra-small text-muted font-italic">{{ d.ai_recommendation }}</div>
+                  <div class="small fw-bold text-primary">AI Insight</div>
                 </div>
+                {% if d.ai_recommendation is mapping %}
+                <div class="extra-small text-muted mb-2">{{ d.ai_recommendation.personalized_message }}</div>
+                {% if d.ai_recommendation.tips %}
+                <div class="extra-small">
+                  <ul class="mb-0 ps-3">
+                    {% for tip in d.ai_recommendation.tips[:2] %}
+                    <li>{{ tip }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="extra-small text-muted font-italic">{{ d.ai_recommendation }}</div>
+                {% endif %}
               </div>
               {% endif %}
             </div>

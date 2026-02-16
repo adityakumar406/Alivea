@@ -3,6 +3,7 @@ AI Recommendation Agent with LLM integration
 Analyzes user's overall health data and provides personalized next-day recommendations
 """
 import os
+import random
 from dotenv import load_dotenv
 
 # Try to import LLM libraries
@@ -22,11 +23,7 @@ try:
     from agents.ml_predictor import get_predictor
     ML_AVAILABLE = True
 except ImportError:
-    try:
-        from agents.ml_predictor import get_predictor
-        ML_AVAILABLE = True
-    except ImportError:
-        ML_AVAILABLE = False
+    ML_AVAILABLE = False
 
 load_dotenv()
 
@@ -219,7 +216,7 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
     
     # Enhanced with ML predictions
     if workout_prob < 0.5:
-        recommendations.append({
+        rec = {
             "category": "Workout Motivation",
             "priority": "high",
             "action": f"ML predicts {workout_prob:.0%} completion chance. Let's boost this!",
@@ -230,12 +227,15 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
                 f"Your predicted energy tomorrow: {predicted_energy:.1f}/10"
             ],
             "icon": "dumbbell"
-        })
+        }
+        # Shuffle tips to vary order each call
+        random.shuffle(rec["tips"])
+        recommendations.append(rec)
+
     
     # Sleep Analysis
     if sleep_hours < 6 or avg_sleep < 6.5:
-        priority_areas.append("sleep")
-        recommendations.append({
+        rec = {
             "category": "Sleep Improvement",
             "priority": "high",
             "action": "Aim for 7-9 hours of quality sleep tonight",
@@ -246,12 +246,14 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
                 "Try meditation or deep breathing exercises"
             ],
             "icon": "bed"
-        })
+        }
+        random.shuffle(rec["tips"])
+        recommendations.append(rec)
+
     
     # Stress Management
     if stress == "high" or avg_stress_high > 0.4:
-        priority_areas.append("stress")
-        recommendations.append({
+        rec = {
             "category": "Stress Management",
             "priority": "high",
             "action": "Focus on stress reduction activities tomorrow",
@@ -262,12 +264,14 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
                 "Spend time in nature or go for a peaceful walk"
             ],
             "icon": "heartbeat"
-        })
+        }
+        random.shuffle(rec["tips"])
+        recommendations.append(rec)
+
     
     # Workout Consistency
     if missed_days >= 3 or (recent_logs and recent_workouts / len(recent_logs) < 0.6):
-        priority_areas.append("consistency")
-        recommendations.append({
+        rec = {
             "category": "Workout Consistency",
             "priority": "medium",
             "action": "Commit to completing your workout tomorrow",
@@ -278,12 +282,14 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
                 "Find an accountability partner or use the app's reminders"
             ],
             "icon": "dumbbell"
-        })
+        }
+        random.shuffle(rec["tips"])
+        recommendations.append(rec)
+
     
     # Energy Levels
     if energy == "low" or predicted_energy < 5:
-        priority_areas.append("energy")
-        recommendations.append({
+        rec = {
             "category": "Energy Boost",
             "priority": "medium",
             "action": f"ML predicts energy at {predicted_energy:.1f}/10. Focus on activities that naturally boost your energy",
@@ -294,7 +300,10 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
                 "Listen to uplifting music or podcasts"
             ],
             "icon": "battery-half"
-        })
+        }
+        random.shuffle(rec["tips"])
+        recommendations.append(rec)
+
     
     # Weight/Goal Tracking
     if user_profile and user_profile.get("goal"):
@@ -330,7 +339,9 @@ def generate_ai_recommendation(user_state, recent_logs, user_profile=None, use_l
             "icon": "trophy"
         })
     
-    # Get the highest priority recommendation
+    # Randomize order of recommendations to vary main selection when priorities tie
+    random.shuffle(recommendations)
+    # Get the highest priority recommendation (first in shuffled list with highest priority)
     priority_order = {"high": 3, "medium": 2, "low": 1}
     main_recommendation = max(recommendations, key=lambda x: priority_order.get(x["priority"], 0))
     

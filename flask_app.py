@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
 from agents.orchestrator import decide_plan
+from agents.chat_agent import get_coach_response, generate_daily_insight
 from datetime import datetime, date, timedelta
 from dotenv import load_dotenv
 import os, json
@@ -9,7 +10,12 @@ import base64
 import hashlib
 from werkzeug.utils import secure_filename
 
-load_dotenv()
+load_dotenv(override=True)
+key = os.getenv("OPENAI_API_KEY")
+if key:
+    print(f"DEBUG: OpenAI API Key loaded (starts with {key[:5]}..., length {len(key)})")
+else:
+    print("DEBUG: OpenAI API Key NOT found in environment.")
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data.json")
 
@@ -64,7 +70,10 @@ def read_data():
         "meals": [],
         "personal_goals": [],
         "hydration_logs": [],
-        "settings": {"user_id": "11111111-1111-1111-1111-111111111111", "use_supabase": False}
+        "settings": {
+            "user_id": "11111111-1111-1111-1111-111111111111", 
+            "use_supabase": True if supabase_client else False # Auto-enable if client exists
+        }
     }
 
     if os.path.exists(DATA_FILE):
@@ -96,21 +105,27 @@ def read_data():
 
 
 def write_data(data):
-    # always persist locally
+    # always persist locally as reliable primary storage
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
-    # if settings ask for Supabase and client present, try to persist there too
+    # If Supabase is enabled, sync the latest entries
+    # In a production app, we would only sync the delta, 
+    # but for this scale we simulate a sync check.
     settings = data.get("settings", {})
     if settings.get("use_supabase") and supabase_client:
         try:
-            # upload daily_logs
-            for log in data.get("daily_logs", []):
-                # naive insert - in real app use upsert/unique keys
-                supabase_client.table("daily_logs").insert(log).execute()
-            for dec in data.get("agent_decisions", []):
-                supabase_client.table("agent_decisions").insert(dec).execute()
-        except Exception:
+            # We only sync the most recent log/decision to avoid massive redundant writes
+            if data.get("daily_logs"):
+                latest_log = data["daily_logs"][-1]
+                # Check for existing log for the same date/user to avoid duplicates
+                supabase_client.table("daily_logs").upsert(latest_log).execute()
+            
+            if data.get("agent_decisions"):
+                latest_dec = data["agent_decisions"][-1]
+                supabase_client.table("agent_decisions").upsert(latest_dec).execute()
+        except Exception as e:
+            print(f"Supabase sync warning: {e}")
             pass
 
 
@@ -427,35 +442,85 @@ def index():
         ]
     }
     
-    if logs:
-        latest = logs[0]
-        if latest.get("stress_level") == "high":
-            friendly_advice["coach_msg"] = "I noticed things are a bit stressful. Maybe try 5 minutes of mindful breathing? 🌿"
-            friendly_advice["prediction"] = "High stress can affect your sleep. Consider a screen-free hour before bed."
-            friendly_advice["agent_thoughts"] = "Your cortisol spikes correlate with late-night screen time. I'm prioritizing calming activities today."
-            friendly_advice["suggestions"] = [
-                {"icon": "🧘", "text": "5-min Deep Breathing"},
-                {"icon": "🎧", "text": "Listen to a focus soundscape"},
-                {"icon": "☕", "text": "Switch to herbal tea after 4 PM"}
-            ]
-        elif latest.get("sleep_hours", 7) < 6:
-            friendly_advice["coach_msg"] = "Sleep was a bit short. It's okay to take it easy today! A light walk might feel good. 🚶"
-            friendly_advice["prediction"] = "Your energy might dip later today. Stay hydrated! 💧"
-            friendly_advice["agent_thoughts"] = "Sleep deprivation detected. Adjusting recommendations to low-impact recovery and optimization."
-            friendly_advice["suggestions"] = [
-                {"icon": "🛏️", "text": "Planned 20-min power nap"},
-                {"icon": "💧", "text": "Increase water intake by 2 glasses"},
-                {"icon": "🕶️", "text": "Blue light filters on all devices"}
-            ]
-        elif not latest.get("missed_workout"):
-            friendly_advice["coach_msg"] = "Awesome job on your workout! Your body will thank you for the consistency. ✨"
-            friendly_advice["prediction"] = "You're building great momentum. Tomorrow looks like a strong day for you!"
-            friendly_advice["agent_thoughts"] = "Muscle protein synthesis is peaking. I'm suggesting nutrient-dense recovery options."
-            friendly_advice["suggestions"] = [
-                {"icon": "🍗", "text": "Priority: 40g Protein Post-load"},
-                {"icon": "🛁", "text": "Epsom salt bath for recovery"},
-                {"icon": "🎯", "text": "Level Up: Increase intensity by 5% tomorrow"}
-            ]
+    # Try to generate proactive AI insights if API key is present
+    ai_insight_data = None
+    if os.getenv("OPENAI_API_KEY"):
+         # Construct context
+        context = {
+            "user_profile": current_user,
+            "recent_logs": recent,
+            "wellness_score": wellness_score
+        }
+        try:
+             ai_insight_str = generate_daily_insight(context)
+             if ai_insight_str:
+                 ai_insight_data = json.loads(ai_insight_str)
+                 # Map to friendly_advice structure
+                 if "coach_msg" in ai_insight_data:
+                     friendly_advice["coach_msg"] = ai_insight_data["coach_msg"]
+                 if "prediction" in ai_insight_data:
+                     friendly_advice["prediction"] = ai_insight_data["prediction"]
+                 if "agent_thoughts" in ai_insight_data:
+                     friendly_advice["agent_thoughts"] = ai_insight_data["agent_thoughts"]
+                 if "suggestions" in ai_insight_data and isinstance(ai_insight_data["suggestions"], list):
+                     # Map simple strings to object structure
+                     friendly_advice["suggestions"] = [{"icon": "💡", "text": s} for s in ai_insight_data["suggestions"][:3]]
+        except Exception as e:
+            print(f"Failed to parse AI insight: {e}")
+            pass
+    
+    # Fallback to rule-based if AI didn't run or failed or didn't provide a message
+    if not ai_insight_data:
+        # Check if we have a recent agent decision with an AI recommendation
+        # This is a much better fallback than the static rules below
+        latest_decision = next((d for d in decisions if d.get("ai_recommendation")), None)
+        
+        if latest_decision:
+            latest_ai = latest_decision["ai_recommendation"]
+            friendly_advice["coach_msg"] = latest_ai.get("personalized_message", friendly_advice["coach_msg"])
+            friendly_advice["agent_thoughts"] = latest_ai.get("main_action", friendly_advice["agent_thoughts"])
+            
+            # Add ML insights to prediction if available
+            ml = latest_ai.get("ml_insights", {})
+            if ml:
+                friendly_advice["prediction"] = f"ML Prediction: {ml.get('workout_probability', 0.7)*100:.0f}% chance of workout completion."
+            
+            if "tips" in latest_ai:
+                icons = ["✨", "🎯", "💡", "🌿", "👟"]
+                friendly_advice["suggestions"] = [{"icon": icons[i % len(icons)], "text": t} for i, t in enumerate(latest_ai["tips"][:3])]
+        
+        elif logs:
+            latest = logs[0]
+            # Only overwrite if AI didn't provide specific msg
+            if not os.getenv("OPENAI_API_KEY"):
+                if latest.get("stress_level") == "high":
+                    friendly_advice["coach_msg"] = "I noticed things are a bit stressful. Maybe try 5 minutes of mindful breathing? 🌿"
+                    friendly_advice["prediction"] = "High stress can affect your sleep. Consider a screen-free hour before bed."
+                    friendly_advice["agent_thoughts"] = "Your cortisol spikes correlate with late-night screen time. I'm prioritizing calming activities today."
+                    friendly_advice["suggestions"] = [
+                        {"icon": "🧘", "text": "5-min Deep Breathing"},
+                        {"icon": "🎧", "text": "Listen to a focus soundscape"},
+                        {"icon": "☕", "text": "Switch to herbal tea after 4 PM"}
+                    ]
+                elif latest.get("sleep_hours", 7) < 6:
+                    friendly_advice["coach_msg"] = "Sleep was a bit short. It's okay to take it easy today! A light walk might feel good. 🚶"
+                    friendly_advice["prediction"] = "Your energy might dip later today. Stay hydrated! 💧"
+                    friendly_advice["agent_thoughts"] = "Sleep deprivation detected. Adjusting recommendations to low-impact recovery and optimization."
+                    friendly_advice["suggestions"] = [
+                        {"icon": "🛏️", "text": "Planned 20-min power nap"},
+                        {"icon": "💧", "text": "Increase water intake by 2 glasses"},
+                        {"icon": "🕶️", "text": "Blue light filters on all devices"}
+                    ]
+                elif not latest.get("missed_workout"):
+                    friendly_advice["coach_msg"] = "Awesome job on your workout! Your body will thank you for the consistency. ✨"
+                    friendly_advice["prediction"] = "You're building great momentum. Tomorrow looks like a strong day for you!"
+                    friendly_advice["agent_thoughts"] = "Muscle protein synthesis is peaking. I'm suggesting nutrient-dense recovery options."
+                    friendly_advice["suggestions"] = [
+                        {"icon": "🍗", "text": "Priority: 40g Protein Post-load"},
+                        {"icon": "🛁", "text": "Epsom salt bath for recovery"},
+                        {"icon": "🎯", "text": "Level Up: Increase intensity by 5% tomorrow"}
+                    ]
+
 
     # prepare chart data
     # sleep time series (last 14 entries)
@@ -799,6 +864,45 @@ def log_water():
     today_count = len([h for h in data["hydration_logs"] if h.get("user_id") == user_id and h.get("date") == date.today().isoformat()])
     return jsonify({"success": True, "count": today_count})
 
+@app.route("/api/chat", methods=["POST"])
+def chat_with_coach():
+    if not session.get("user_id"):
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    data = request.json
+    user_message = data.get("message", "")
+    chat_history = data.get("history", [])
+    
+    user_id = session.get("user_id")
+    app_data = read_data()
+    
+    # helper to get user data
+    current_user_profile = None
+    user_profiles = app_data.get("user_profiles", [])
+    for profile in user_profiles:
+        if profile.get("user_id") == user_id:
+            current_user_profile = profile
+            break
+            
+    # Get logs
+    user_logs = [l for l in app_data.get("daily_logs", []) if l.get("user_id") == user_id]
+    recent_logs = list(reversed(user_logs))[:14] # Last 14 logs
+    
+    # Calculate simple wellness score for context (reuse logic or simplify)
+    wellness_score = "N/A"
+    # (Simplified calculation for context passing)
+    
+    context = {
+        "user_profile": current_user_profile,
+        "recent_logs": recent_logs,
+        "wellness_score": "Captured in real-time" 
+    }
+    
+    response_text = get_coach_response(user_message, context, chat_history)
+    
+    return jsonify({"response": response_text})
+
+
 
 @app.route("/goals", methods=["GET", "POST"])
 def goals():
@@ -869,8 +973,18 @@ def programs():
         if profile.get("user_id") == user_id:
             current_user = profile
             break
+            
+    # Get latest AI recommendation
+    decisions = [d for d in data.get("agent_decisions", []) if d.get("user_id") == user_id]
+    latest_recommendation = None
+    if decisions:
+        # Get the very latest decision with a recommendation
+        for d in reversed(decisions):
+            if d.get("ai_recommendation"):
+                latest_recommendation = d["ai_recommendation"]
+                break
     
-    return render_template("programs.html", current_user=current_user)
+    return render_template("programs.html", current_user=current_user, latest_recommendation=latest_recommendation)
 
 @app.route("/programs/<program_type>")
 def program_detail(program_type):
@@ -1062,18 +1176,18 @@ def spa():
 def api_logs():
     data = read_data()
     if request.method == "GET":
-        return json.dumps(list(reversed(data.get("daily_logs", []))))
+        return jsonify(list(reversed(data.get("daily_logs", []))))
     payload = request.get_json() or {}
     data["daily_logs"].append(payload)
     write_data(data)
-    return json.dumps(payload)
+    return jsonify(payload)
 
 
 @app.route("/api/sync-fitness", methods=["POST"])
 def sync_fitness():
     user_id = session.get("user_id")
     if not user_id:
-        return json.dumps({"error": "Unauthorized"}), 401
+        return jsonify({"error": "Unauthorized"}), 401
     
     # Simulate fetching from a smartphone fitness app (e.g. Google Fit, Apple Health)
     import random
@@ -1093,12 +1207,12 @@ def sync_fitness():
             break
     write_data(data)
     
-    return json.dumps({"status": "success", "data": synced_data})
+    return jsonify({"status": "success", "data": synced_data})
 
 @app.route("/api/decisions", methods=["GET"])
 def api_decisions():
     data = read_data()
-    return json.dumps(list(reversed(data.get("agent_decisions", []))))
+    return jsonify(list(reversed(data.get("agent_decisions", []))))
 
 
 @app.route("/settings", methods=["GET", "POST"])
